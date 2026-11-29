@@ -104,7 +104,19 @@ function resize() {
 }
 addEventListener("resize", resize); resize();
 
+// Mouse / touch: the whole cloud tilts toward the pointer, and dragging spins the sphere.
+const pointer = { x: 0, y: 0, down: false, lx: 0, ly: 0 };
+addEventListener("pointermove", (e) => {
+  pointer.x = (e.clientX / innerWidth - 0.5) * 2; pointer.y = (e.clientY / innerHeight - 0.5) * 2;
+  if (pointer.down && spin) { particles.rotation.y += (e.clientX - pointer.lx) * 0.01; particles.rotation.x += (e.clientY - pointer.ly) * 0.01; }
+  pointer.lx = e.clientX; pointer.ly = e.clientY;
+});
+addEventListener("pointerdown", (e) => { pointer.down = true; pointer.lx = e.clientX; pointer.ly = e.clientY; });
+addEventListener("pointerup", () => { pointer.down = false; });
 function loop() {
+  camera.position.x += (pointer.x * 1.2 - camera.position.x) * 0.05;
+  camera.position.y += (-pointer.y * 0.8 - camera.position.y) * 0.05;
+  camera.lookAt(0, 0, 0);
   if (spin) { particles.rotation.y += 0.004; particles.rotation.x += 0.0015; }
   paint(state.mix);
   renderer.render(scene, camera);
